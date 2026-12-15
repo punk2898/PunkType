@@ -18,7 +18,7 @@ PunkType is a macOS menu-bar app: you speak → your Mac (or Whisper) transcribe
 
 #### Option 1: Download (recommended)
 
-Grab the latest `PunkType-vX.X.X-macos.zip` from [Releases](https://github.com/punk2898/PunkType/releases), unzip, and drag `PunkType.app` into `/Applications`.
+Download **[PunkType.dmg](https://github.com/punk2898/PunkType/releases/latest/download/PunkType.dmg)** (or visit [punktype.punk2898.xyz](https://punktype.punk2898.xyz)), open it, and drag `PunkType.app` into `/Applications`.
 
 > Builds are signed with a Developer ID and **notarized by Apple**, so you can just **double-click to open** — no Gatekeeper right-click dance.
 
@@ -122,7 +122,7 @@ PunkType 是一个 macOS 菜单栏小工具：你说话 → 本机（或 Whisper
 
 #### 方式一：直接下载（推荐）
 
-到 [Releases](https://github.com/punk2898/PunkType/releases) 下载最新的 `PunkType-vX.X.X-macos.zip`，解压后把 `PunkType.app` 拖进「应用程序」。
+下载 **[PunkType.dmg](https://github.com/punk2898/PunkType/releases/latest/download/PunkType.dmg)**（或访问官网 [punktype.punk2898.xyz](https://punktype.punk2898.xyz)），打开后把 `PunkType.app` 拖进「应用程序」。
 
 > 下载包为 Developer ID 签名并**经过苹果公证**，**双击即可打开**，无需右键绕过 Gatekeeper。
 
