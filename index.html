@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PunkType — Speak messy. Paste clean.</title>
+<meta name="pt-title-en" content="PunkType — Speak messy. Paste clean.">
+<meta name="pt-title-zh" content="PunkType — 说人话，出成品。">
+<meta name="description" content="PunkType is a free, open-source macOS menu-bar voice input app. Speak in any text field; AI strips the filler, tidies the text and types it at your cursor. 说人话，出成品。">
+<meta property="og:title" content="PunkType — Speak messy. Paste clean.">
+<meta property="og:description" content="Free, open-source voice-to-text for macOS. Speak anywhere, get finished text at your cursor.">
+<meta property="og:image" content="assets/icon.png">
+<meta name="theme-color" content="#f2efe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;600;900&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/icon.png" alt="">PunkType</a>
+    <div class="nav-links">
+      <a href="./" aria-current="page">Mac</a>
+      <a href="ios/">iPhone</a>
+      <a class="hide-sm" href="support/"><span lang="en">Support</span><span lang="zh">帮助</span></a>
+      <a class="hide-sm" href="https://github.com/punk2898/PunkType">GitHub</a>
+      <button class="lang" type="button" aria-label="Switch language">中文</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow rise d1"><span lang="en">Voice input for macOS · Free &amp; open source</span><span lang="zh">macOS 语音输入 · 免费开源</span></span>
+      <h1 class="rise d2">
+        <span lang="en"><span class="um">Um, so, like —</span>Speak messy.<br><span class="serif accent">Paste clean.</span></span>
+        <span lang="zh"><span class="um">嗯，那个，就是——</span>说人话，<br><span class="serif accent">出成品。</span></span>
+      </h1>
+      <p class="lede rise d3">
+        <span lang="en">Press a hotkey in any text field and just talk. PunkType strips the “um”s, fixes the flow, and types finished text right at your cursor.</span>
+        <span lang="zh">在任何输入框按下快捷键，直接开口说。PunkType 去掉「嗯、那个、就是」，理顺语句，把成品文字直接打进光标处。</span>
+      </p>
+      <div class="cta-row rise d4">
+        <a class="btn btn-primary" id="dl" href="https://github.com/punk2898/PunkType/releases/latest/download/PunkType.dmg">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.75.73 1.05 1.6 2.24 2.74 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.3-3.52zM14.2 6.16c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg>
+          <span lang="en">Download for Mac</span><span lang="zh">下载 Mac 版</span>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/punk2898/PunkType">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+          <span lang="en">Source on GitHub</span><span lang="zh">GitHub 源码</span>
+        </a>
+      </div>
+      <p class="meta rise d5"><b data-version hidden></b> <span lang="en">macOS 14+ · Apple-notarized · Bring your own API key</span><span lang="zh">macOS 14+ · 苹果公证 · 自带 API Key</span></p>
+      <p class="hint rise d5"><kbd>⌥</kbd><kbd>Space</kbd> <span lang="en">to start talking. Press again to stop.</span><span lang="zh">开始说话，再按一次结束。</span></p>
+    </div>
+
+    <div class="slip rise d4" aria-label="Live demo">
+      <div class="slip-head">
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span lang="en">You said</span><span lang="zh">你说的</span>
+        <span class="rec">REC</span>
+      </div>
+      <div class="slip-body">
+        <div>
+          <div class="slip-label"><span>Raw transcript</span><span lang="en">on-device</span><span lang="zh">本机识别</span></div>
+          <div class="raw" aria-live="off"></div>
+        </div>
+        <div class="arrow">PUNKTYPE</div>
+        <div>
+          <div class="slip-label"><span>At your cursor</span><span>✨ Polish</span></div>
+          <div class="clean"></div>
+        </div>
+      </div>
+      <div class="slip-foot"><span>DeepSeek V4.1 Flash</span><span class="ok"><span lang="en">✓ pasted</span><span lang="zh">✓ 已粘贴</span></span></div>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="eyebrow"><span lang="en">How it works</span><span lang="zh">怎么工作</span></span>
+        <h2 style="margin-top:18px"><span lang="en">Three beats.<br><span class="serif">Zero typing.</span></span><span lang="zh">三步，<br><span class="serif">一个字都不用打。</span></span></h2>
+      </div>
+      <p><span lang="en">PunkType lives in your menu bar and works in every app — Mail, Slack, Notion, your IDE, a browser tab. No window to switch to.</span><span lang="zh">PunkType 常驻菜单栏，在任何 App 里都能用——邮件、飞书、Notion、代码编辑器、浏览器。不用切换窗口。</span></p>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <span class="n">01</span>
+        <h3><span lang="en">Speak</span><span lang="zh">开口说</span></h3>
+        <p><span lang="en">Hit <kbd>⌥</kbd> <kbd>Space</kbd> and talk the way you normally would. Pauses, restarts and “uh”s are fine.</span><span lang="zh">按 <kbd>⌥</kbd> <kbd>Space</kbd>，像平时说话一样说。停顿、改口、嗯嗯啊啊都没关系。</span></p>
+      </div>
+      <div class="step">
+        <span class="n">02</span>
+        <h3><span lang="en">Transcribe</span><span lang="zh">转写</span></h3>
+        <p><span lang="en">Apple’s on-device speech recognition turns it into text — fast and private. Whisper cloud is an optional fallback.</span><span lang="zh">苹果本机语音识别把它转成文字，快且私密。Whisper 云端识别可选作兜底。</span></p>
+      </div>
+      <div class="step">
+        <span class="n">03</span>
+        <h3><span lang="en">Clean &amp; paste</span><span lang="zh">整理并粘贴</span></h3>
+        <p><span lang="en">AI removes the filler, smooths the wording, keeps your terms intact, and types it at your cursor — streaming as it goes.</span><span lang="zh">AI 去掉口头禅、理顺语句、保留你的专业术语，边生成边打进光标处。</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tiers" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="eyebrow"><span lang="en">Three output tiers</span><span lang="zh">三档输出</span></span>
+        <h2 style="margin-top:18px"><span lang="en">Same words.<br><span class="serif">Your call how finished.</span></span><span lang="zh">同一句话，<br><span class="serif">成品到哪一步你说了算。</span></span></h2>
+      </div>
+      <p><span lang="en">One sentence, spoken once — here’s what each tier gives you. Every tier is an editable preset: engine, model, streaming and prompt.</span><span lang="zh">同一段口述，三档各自给出这样的结果。每一档都是可编辑的预设：识别引擎、模型、流式、提示词都能改。</span></p>
+    </div>
+    <div class="tiers">
+      <article class="tier reveal">
+        <div class="tier-top">
+          <span class="tag"><span lang="en">Raw · zero wait</span><span lang="zh">原文 · 零等待</span></span>
+          <h3>⚡ <span lang="en">Fast</span><span lang="zh">极速</span></h3>
+          <p><span lang="en">The transcript, as spoken.</span><span lang="zh">转写原文直出。</span></p>
+        </div>
+        <div class="tier-out">
+          <span lang="en">Um so tomorrow at three we have the release sync, uh, Alex handles testing and, Sam does the docs I guess.</span>
+          <span lang="zh">嗯明天下午三点开个会，讨论新版本上线，然后小王负责测试，小李那个写文档吧。</span>
+        </div>
+      </article>
+      <article class="tier hot reveal">
+        <div class="tier-top">
+          <span class="tag"><span lang="en">Default</span><span lang="zh">默认</span></span>
+          <h3>✨ <span lang="en">Polish</span><span lang="zh">润色</span></h3>
+          <p><span lang="en">Cleaned up, still sounds like you.</span><span lang="zh">清理口语，依然像你说的话。</span></p>
+        </div>
+        <div class="tier-out">
+          <span lang="en">Tomorrow at three we have the release sync. Alex handles testing, and Sam does the docs.</span>
+          <span lang="zh">明天下午三点开会，讨论新版本上线。小王负责测试，小李负责写文档。</span>
+        </div>
+      </article>
+      <article class="tier reveal">
+        <div class="tier-top">
+          <span class="tag"><span lang="en">Auto-layout</span><span lang="zh">自动排版</span></span>
+          <h3>📄 <span lang="en">Format</span><span lang="zh">格式</span></h3>
+          <p><span lang="en">Recognises email, report, minutes, todos.</span><span lang="zh">自动识别邮件、汇报、纪要、待办。</span></p>
+        </div>
+        <div class="tier-out">
+          <span lang="en"><strong>Release sync</strong><ul><li>When: tomorrow, 3:00 PM</li><li>Action items<ul><li>Alex — testing</li><li>Sam — docs</li></ul></li></ul></span>
+          <span lang="zh"><strong>会议：新版本上线</strong><ul><li>时间：明天 15:00</li><li>待办<ul><li>小王：测试</li><li>小李：文档</li></ul></li></ul></span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="keys" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="eyebrow"><span lang="en">One key per job</span><span lang="zh">一个键一件事</span></span>
+        <h2 style="margin-top:18px"><span lang="en">More than <span class="serif">dictation.</span></span><span lang="zh">不止是<span class="serif">听写。</span></span></h2>
+      </div>
+      <p><span lang="en">Select text and talk to it. Translate as you speak. Ask a quick question without opening a chat window.</span><span lang="zh">选中文字直接对它下指令；边说边翻译；不开聊天窗口也能随口问一句。</span></p>
+    </div>
+    <div class="keys reveal">
+      <div class="key">
+        <div class="combo"><kbd>⌥</kbd><kbd>Space</kbd></div>
+        <h3><span lang="en">Dictate</span><span lang="zh">听写</span></h3>
+        <p><span lang="en">Speak, get finished text at the cursor.</span><span lang="zh">说话，成品文字打进光标处。</span></p>
+      </div>
+      <div class="key">
+        <div class="combo"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>S</kbd></div>
+        <h3><span lang="en">Command</span><span lang="zh">选中命令</span></h3>
+        <p><span lang="en">Select text, say “summarize” or “make it formal”. Copy or replace.</span><span lang="zh">选中文字，说「总结一下」「改正式点」，结果可复制或替换原文。</span></p>
+      </div>
+      <div class="key">
+        <div class="combo"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>T</kbd></div>
+        <h3><span lang="en">Translate</span><span lang="zh">翻译</span></h3>
+        <p><span lang="en">Speak in one language, insert it in another.</span><span lang="zh">用一种语言说，插入另一种语言。</span></p>
+      </div>
+      <div class="key">
+        <div class="combo"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>A</kbd></div>
+        <h3><span lang="en">Ask</span><span lang="zh">询问</span></h3>
+        <p><span lang="en">Ask out loud, read the answer in a panel.</span><span lang="zh">开口提问，答案在弹窗里展示。</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="eyebrow"><span lang="en">The details</span><span lang="zh">细节</span></span>
+        <h2 style="margin-top:18px"><span lang="en">It learns <span class="serif">your</span> words.</span><span lang="zh">越用，<span class="serif">越懂你。</span></span></h2>
+      </div>
+    </div>
+    <ol class="ledger reveal">
+      <li><span class="num">01</span><h3><span lang="en">App-aware tone</span><span lang="zh">按应用调语气</span></h3><p><span lang="en">Casual in chat, proper in email, hands-off with code and terminal commands.</span><span lang="zh">聊天口语、邮件正式、代码和终端命令原样保留。</span></p></li>
+      <li><span class="num">02</span><h3><span lang="en">Personal dictionary</span><span lang="zh">个人词典</span></h3><p><span lang="en">Names, jargon and product terms are picked up automatically and used to fix recognition errors.</span><span lang="zh">自动收录人名、行话、产品名，用来纠正识别错误。</span></p></li>
+      <li><span class="num">03</span><h3><span lang="en">Style profile</span><span lang="zh">风格画像</span></h3><p><span lang="en">Optional. Learns how you phrase things when you’re at your best — never the filler, never the swearing.</span><span lang="zh">可选。学你表达得好时的样子——不学口头禅，不学脏话。</span></p></li>
+      <li><span class="num">04</span><h3><span lang="en">Streams into place</span><span lang="zh">边生成边上屏</span></h3><p><span lang="en">Text appears as it’s generated. No waiting for the whole paragraph.</span><span lang="zh">文字一边生成一边出现，不用等整段写完。</span></p></li>
+      <li><span class="num">05</span><h3><span lang="en">Clipboard-safe</span><span lang="zh">不弄脏剪贴板</span></h3><p><span lang="en">Pastes at the cursor, then puts your original clipboard back.</span><span lang="zh">粘贴到光标处后，自动还原你原来的剪贴板。</span></p></li>
+      <li><span class="num">06</span><h3><span lang="en">History</span><span lang="zh">历史记录</span></h3><p><span lang="en">Your last 100 outputs stay on your Mac, ready to copy again.</span><span lang="zh">最近 100 条输出留在你的 Mac 上，随时再复制。</span></p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="models" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <span class="eyebrow"><span lang="en">Bring your own model</span><span lang="zh">模型你来选</span></span>
+        <h2 style="margin-top:18px"><span lang="en">Your key. <span class="serif">Your pick.</span></span><span lang="zh">自带 Key，<span class="serif">随便换。</span></span></h2>
+      </div>
+      <p><span lang="en">Works with any OpenAI-compatible endpoint — DeepSeek by default, or OpenAI, OpenRouter, Groq, or your company’s own gateway.</span><span lang="zh">兼容任何 OpenAI 格式的接口——默认 DeepSeek，也可以换 OpenAI、OpenRouter、Groq 或公司内网网关。</span></p>
+    </div>
+    <div class="models-wrap reveal">
+      <table class="models">
+        <thead><tr><th><span lang="en">Model</span><span lang="zh">模型</span></th><th><span lang="en">Provider</span><span lang="zh">提供方</span></th><th><span lang="en">Good for</span><span lang="zh">适合</span></th></tr></thead>
+        <tbody>
+          <tr><td>DeepSeek V4.1 Flash <span class="def">DEFAULT</span><br><code>deepseek-flash</code></td><td>DeepSeek</td><td><span lang="en">Everyday — fast and sharp</span><span lang="zh">日常——快且好</span></td></tr>
+          <tr><td>DeepSeek V4 Pro<br><code>deepseek-v4-pro</code></td><td>DeepSeek</td><td><span lang="en">Format, commands, translation</span><span lang="zh">格式、命令、翻译</span></td></tr>
+          <tr><td>GPT-5.6 Luna<br><code>gpt-5.6-luna</code></td><td>OpenAI</td><td><span lang="en">Cost-effective, quick</span><span lang="zh">高性价比、快</span></td></tr>
+          <tr><td>GPT-5.6 Terra<br><code>gpt-5.6-terra</code></td><td>OpenAI</td><td><span lang="en">Balanced</span><span lang="zh">均衡</span></td></tr>
+          <tr><td>GPT-5.6 Sol<br><code>gpt-5.6-sol</code></td><td>OpenAI</td><td><span lang="en">Flagship quality</span><span lang="zh">旗舰质量</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="privacy">
+  <div class="wrap band-grid">
+    <div class="reveal">
+      <span class="eyebrow"><span lang="en">Privacy</span><span lang="zh">隐私</span></span>
+      <h2 style="margin-top:18px"><span lang="en">No account.<br>No server.<br><span class="serif">No catch.</span></span><span lang="zh">不注册。<br>不过服务器。<br><span class="serif">没有套路。</span></span></h2>
+    </div>
+    <div class="reveal">
+      <p><span lang="en">We don’t run a backend. Your audio and text go from your Mac straight to the AI provider you chose, with your own key — or nowhere at all.</span><span lang="zh">我们没有后台服务器。你的语音和文字从你的 Mac 直接发给你自己选的 AI 服务商，用你自己的 Key——或者哪儿都不去。</span></p>
+      <ul class="facts">
+        <li><span lang="en">On-device speech recognition by default</span><span lang="zh">默认本机语音识别</span></li>
+        <li><span lang="en">No analytics, no tracking, no ads</span><span lang="zh">无统计、无追踪、无广告</span></li>
+        <li><span lang="en">MIT-licensed — read every line</span><span lang="zh">MIT 开源——每一行都能看</span></li>
+      </ul>
+      <p style="margin-top:22px"><a href="privacy/" style="color:var(--accent)"><span lang="en">Read the privacy policy →</span><span lang="zh">阅读隐私政策 →</span></a></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <a class="teaser reveal" href="ios/">
+      <div>
+        <span class="eyebrow"><span lang="en">Coming soon</span><span lang="zh">即将推出</span></span>
+        <h2><span lang="en">PunkType for <span class="serif">iPhone.</span></span><span lang="zh">PunkType <span class="serif">iPhone 版。</span></span></h2>
+        <p><span lang="en">The same speak-it-clean keyboard, in your pocket.</span><span lang="zh">同样「说人话，出成品」，装进口袋里的键盘。</span></p>
+      </div>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>
+
+<p class="big-word" aria-hidden="true">PunkType<span>.</span></p>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/icon.png" alt="">PunkType</a>
+    <a href="https://github.com/punk2898/PunkType/releases"><span lang="en">Releases</span><span lang="zh">版本下载</span></a>
+    <a href="https://github.com/punk2898/PunkType/blob/main/CHANGELOG.md"><span lang="en">Changelog</span><span lang="zh">更新日志</span></a>
+    <a href="support/"><span lang="en">Support</span><span lang="zh">帮助与支持</span></a>
+    <a href="privacy/"><span lang="en">Privacy</span><span lang="zh">隐私政策</span></a>
+    <span class="sp">MIT License · <span lang="en">Free forever</span><span lang="zh">永久免费</span></span>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>

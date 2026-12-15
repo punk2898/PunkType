@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — PunkType</title>
+<meta name="pt-title-en" content="Privacy Policy — PunkType">
+<meta name="pt-title-zh" content="隐私政策 — PunkType">
+<meta name="description" content="PunkType privacy policy for iOS (including the PunkType keyboard) and macOS. PunkType 隐私政策。">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;600;900&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="">PunkType</a>
+    <div class="nav-links">
+      <a href="../">Mac</a>
+      <a href="../ios/">iPhone</a>
+      <a class="hide-sm" href="../support/"><span lang="en">Support</span><span lang="zh">帮助</span></a>
+      <button class="lang" type="button" aria-label="Switch language">中文</button>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap doc-head">
+  <span class="eyebrow"><span lang="en">Legal</span><span lang="zh">法律信息</span></span>
+  <h1><span lang="en">Privacy Policy</span><span lang="zh">隐私政策</span></h1>
+  <p class="meta">
+    <span><span lang="en">Effective</span><span lang="zh">生效日期</span> <b>2026-12-15</b></span>
+    <span><span lang="en">Operator</span><span lang="zh">运营方</span> <b>NEXORA INFINITE</b></span>
+    <span><span lang="en">Contact</span><span lang="zh">联系方式</span> <b><a href="mailto:bd@nexorainfinite.com">bd@nexorainfinite.com</a></b></span>
+  </p>
+</header>
+
+<main class="wrap">
+
+<!-- ======================= English ======================= -->
+<article class="prose" lang="en">
+  <p>Applies to PunkType for iOS (including the PunkType keyboard) and PunkType for macOS. Where the two differ, items are marked <span class="plat">iOS</span> or <span class="plat">macOS</span>.</p>
+
+  <h2><span class="n">01</span>We don’t collect your data</h2>
+  <p>PunkType requires no account. We (NEXORA INFINITE) <strong>do not operate any server that receives your voice or text</strong>. We run no analytics, show no ads, do no tracking, and never sell data.</p>
+
+  <h2><span class="n">02</span>What leaves your device, and to whom</h2>
+  <p>Only when you use the features below is the related data <strong>sent directly from your device</strong> to a third-party AI service, using <strong>the API key you entered yourself</strong>, never through our servers:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Third party</th><th>Data sent</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>OpenAI (Whisper transcription)</td><td>Your voice recording</td><td>When “Whisper cloud recognition” is used, or as an automatic fallback if on-device recognition fails</td></tr>
+      <tr><td>DeepSeek (or a compatible endpoint you configure)</td><td>Recognized text; text you selected and your spoken instruction; personal dictionary terms; style profile; <span class="plat">macOS</span> questions you ask with Ask, and the name of the app you’re dictating into when “App-aware tone” is on</td><td>When using Polish / Format / Translate / selected-text commands (<span class="plat">macOS</span> and Ask), and when the dictionary and style profile are updated in the background</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><span class="plat">iOS</span> With “On-device recognition + Fast” mode, audio is processed only on your device by Apple speech recognition and <strong>is not sent to any third party</strong>.</li>
+    <li><span class="plat">macOS</span> With on-device recognition and the Fast tier, audio stays on your Mac. However, if you have entered an API key and <strong>“Enable dictionary”</strong> is on (the default), the transcribed text is sent in the background to your configured AI service to extract dictionary terms. Turn off “Enable dictionary” in Settings, or leave the API key empty, to keep everything on your Mac.</li>
+    <li><span class="plat">iOS</span> Before anything is sent for the first time, the app asks for your explicit consent (“AI data usage” notice). You can withdraw it anytime in Settings → Data &amp; Privacy; afterwards only on-device mode is available.</li>
+    <li><span class="plat">macOS</span> Nothing is sent to any AI service until you enter an API key yourself; removing the key stops all sending.</li>
+    <li>Third parties process data under their own policies (OpenAI: <a href="https://openai.com/policies/privacy-policy">openai.com/policies/privacy-policy</a>; DeepSeek: see the privacy policy at <a href="https://www.deepseek.com">www.deepseek.com</a>) and may process and temporarily retain it in their own countries/regions (e.g. the United States, China).</li>
+  </ul>
+
+  <h2><span class="n">03</span>Data stored on your device</h2>
+  <p>API keys, settings, personal dictionary, style profile and recent transcripts (up to 50 on iOS, 100 on macOS) are stored only on your device:</p>
+  <ul>
+    <li><span class="plat">iOS</span> In the app’s App Group container. Deleting the app deletes them.</li>
+    <li><span class="plat">macOS</span> API keys and settings in the app’s preferences (<code>~/Library/Preferences/com.nexorainfinite.punktype.plist</code>); dictionary, style profile and history in <code>~/Library/Application Support/PunkType</code>. An optional diagnostic log (off by default; it records timings only, never content) is written to <code>~/punktype-diagnostics.log</code>. Moving the app to the Trash does <strong>not</strong> remove these files — delete the paths above to remove them.</li>
+  </ul>
+  <p>The dictionary and style profile can also be cleared in the app; <span class="plat">macOS</span> history can be cleared in Settings → History.</p>
+
+  <h2><span class="n">04</span>Keyboard and permissions</h2>
+  <ul>
+    <li><span class="plat">iOS</span> The <strong>PunkType keyboard</strong> does not log keystrokes; it only inserts results into the text field. “Allow Full Access” is needed to reach the AI services and to pass results between the keyboard and the app. Without it, delete, space and return still work.</li>
+    <li><strong>Microphone</strong>: records only when you tap the mic / press the hotkey. <span class="plat">iOS</span> Keyboard extensions cannot use the microphone, so the PunkType app records on the keyboard’s behalf.</li>
+    <li><strong>Speech recognition</strong>: Apple speech recognition, on-device where supported.</li>
+    <li><span class="plat">macOS</span> <strong>Accessibility</strong>: used to type text at the current cursor position and to check whether the focused field accepts text; the selected text is read only when you press the command hotkey.</li>
+    <li><span class="plat">macOS</span> <strong>Clipboard</strong>: text is pasted through the clipboard, and your previous clipboard contents are restored right after.</li>
+  </ul>
+
+  <h2><span class="n">05</span>Children</h2>
+  <p>PunkType is not directed to children under 13, and we do not knowingly collect their personal information.</p>
+
+  <h2><span class="n">06</span>Changes and contact</h2>
+  <p>Updates will be posted on this page with a new effective date. Questions: <a href="mailto:bd@nexorainfinite.com">bd@nexorainfinite.com</a>.</p>
+</article>
+
+<!-- ======================= 中文 ======================= -->
+<article class="prose" lang="zh">
+  <p>适用于 PunkType iOS 版（含 PunkType 键盘）与 PunkType macOS 版。两端有差异的条目以 <span class="plat">iOS</span> 或 <span class="plat">macOS</span> 标注。</p>
+
+  <h2><span class="n">01</span>我们不收集你的数据</h2>
+  <p>PunkType 不需要注册账号。我们（NEXORA INFINITE）<strong>不运营任何接收你语音或文字的服务器</strong>，不做统计分析、不投放广告、不追踪你、不出售任何数据。</p>
+
+  <h2><span class="n">02</span>哪些数据会离开你的设备、发给谁</h2>
+  <p>PunkType 用 AI 把语音变成整理好的文字。只有当你主动使用以下功能时，相关数据才会<strong>从你的设备直接发送</strong>到第三方 AI 服务，使用的是<strong>你自己填写的 API Key</strong>，不经过我们的服务器：</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>第三方服务</th><th>发送的数据</th><th>什么时候发送</th></tr></thead>
+    <tbody>
+      <tr><td>OpenAI（Whisper 语音转写）</td><td>你的录音</td><td>使用「Whisper 云端识别」时，或本机识别失败自动兜底时</td></tr>
+      <tr><td>DeepSeek（或你在设置里指定的兼容接口）</td><td>识别出的文字；你选中的文字与口述指令；个人词典词条；风格画像；<span class="plat">macOS</span> 用「询问」提出的问题，以及开启「App 感知」时你正在输入的应用名称</td><td>使用「润色 / 格式 / 翻译 / 选中命令」（<span class="plat">macOS</span> 另含「询问」）时，以及后台生成词典与风格画像时</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><span class="plat">iOS</span> 选择「本机识别 + 极速」档时，语音只在你的设备上由 Apple 语音识别处理，<strong>不发送给任何第三方</strong>。</li>
+    <li><span class="plat">macOS</span> 使用本机识别 + 极速档时，语音留在你的 Mac 上；但如果你填写了 API Key 且<strong>「启用词典」</strong>开启（默认开启），识别出的文字会在后台发送给你配置的 AI 服务以抽取词典词条。若希望完全不外发，请在设置中关闭「启用词典」，或不填写 API Key。</li>
+    <li><span class="plat">iOS</span> 首次发送前，App 会弹出「AI 数据使用说明」征求你的明确同意；你可随时在「设置 → 数据与隐私」撤回。撤回后仅可使用本机模式。</li>
+    <li><span class="plat">macOS</span> 在你自己填入 API Key 之前，不会向任何 AI 服务发送数据；删除 Key 即停止一切发送。</li>
+    <li>第三方对数据的处理受其自身隐私政策约束（OpenAI：<a href="https://openai.com/policies/privacy-policy">openai.com/policies/privacy-policy</a>；DeepSeek：见 <a href="https://www.deepseek.com">www.deepseek.com</a> 的隐私政策），并可能在其所在国家/地区（例如美国、中国）处理与按其政策暂存。</li>
+  </ul>
+
+  <h2><span class="n">03</span>保存在你设备上的数据</h2>
+  <p>API Key、各项设置、个人词典、风格画像、最近的识别记录（iOS 最多 50 条，macOS 最多 100 条）只保存在你自己的设备上：</p>
+  <ul>
+    <li><span class="plat">iOS</span> 保存在 App 组共享容器中，删除 App 即全部删除。</li>
+    <li><span class="plat">macOS</span> API Key 与设置保存在应用偏好设置（<code>~/Library/Preferences/com.nexorainfinite.punktype.plist</code>）；词典、风格画像与历史记录保存在 <code>~/Library/Application Support/PunkType</code>。可选的诊断日志（默认关闭，只记录耗时、不记录内容）写在 <code>~/punktype-diagnostics.log</code>。把 App 拖进废纸篓<strong>不会</strong>删除这些文件，如需彻底删除请手动删除上述路径。</li>
+  </ul>
+  <p>词典与风格画像也可在 App 内单独清空；<span class="plat">macOS</span> 历史记录可在「设置 → 历史」清空。</p>
+
+  <h2><span class="n">04</span>键盘与权限</h2>
+  <ul>
+    <li><span class="plat">iOS</span> <strong>PunkType 键盘</strong>不记录你的按键，只负责把识别结果插入输入框。需要开启「允许完全访问」，用于联网调用 AI 服务，以及在键盘与 App 之间传递识别结果；未开启时键盘的删除、空格、换行仍可使用。</li>
+    <li><strong>麦克风</strong>：仅在你点击话筒 / 按下快捷键时录音。<span class="plat">iOS</span> 键盘扩展无法使用麦克风，因此录音由 PunkType App 代为进行。</li>
+    <li><strong>语音识别</strong>：使用 Apple 语音识别，设备支持时在本机完成。</li>
+    <li><span class="plat">macOS</span> <strong>辅助功能权限</strong>：用于把文字输入到当前光标位置、判断当前焦点能否输入文字；仅在你按下选中命令快捷键时读取选中的文字。</li>
+    <li><span class="plat">macOS</span> <strong>剪贴板</strong>：文字通过剪贴板粘贴，粘贴后立即恢复你原来的剪贴板内容。</li>
+  </ul>
+
+  <h2><span class="n">05</span>儿童</h2>
+  <p>PunkType 不面向 13 岁以下儿童，我们不会有意收集儿童的个人信息。</p>
+
+  <h2><span class="n">06</span>变更与联系</h2>
+  <p>本政策如有更新，会在本页发布并修改生效日期。如有疑问请联系 <a href="mailto:bd@nexorainfinite.com">bd@nexorainfinite.com</a>。</p>
+</article>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="">PunkType</a>
+    <a href="../">Mac</a>
+    <a href="../ios/">iPhone</a>
+    <a href="../support/"><span lang="en">Support</span><span lang="zh">帮助与支持</span></a>
+    <span class="sp">© NEXORA INFINITE</span>
+  </div>
+</footer>
+
+<script src="../assets/main.js"></script>
+</body>
+</html>
