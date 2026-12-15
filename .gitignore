@@ -24,3 +24,4 @@ credentials*
 
 # Release artifacts
 *.zip
+*.dmg
