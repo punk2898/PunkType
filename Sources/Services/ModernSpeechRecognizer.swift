@@ -28,6 +28,15 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
     nonisolated(unsafe) private var finalText = ""
     nonisolated(unsafe) private var volatileText = ""
 
+    /// Bumped by every start and stop. The mic tap is installed only after an
+    /// async setup (model check + format negotiation); if the user stops (or
+    /// restarts) before that finishes, the stale setup must not install a tap.
+    /// A tap installed after stop was never removed, and the next start's
+    /// installTap on the same bus raised an NSException → app abort.
+    nonisolated(unsafe) private var session = 0
+
+    struct InvalidInputFormat: Error {}
+
     init(localeIdentifier: String) {
         self.locale = Locale(identifier: localeIdentifier)
         super.init()
@@ -45,6 +54,7 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
     func startRecording() throws {
         print("[PunkType] ▶️ Modern startRecording()")
         resetText()
+        lock.lock(); session += 1; let mySession = session; lock.unlock()
 
         let transcriber = SpeechTranscriber(
             locale: locale,
@@ -84,19 +94,23 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
                 let (stream, continuation) = AsyncStream<AnalyzerInput>.makeStream()
                 self.inputContinuation = continuation
                 try await analyzer.start(inputSequence: stream)
-                try self.startAudioCapture()
+                try self.startAudioCapture(session: mySession)
             } catch {
                 print("[PunkType] ❌ Modern setup failed: \(error)")
+                DiagnosticLog.log("STT 启动失败: \(error)")
             }
         }
     }
 
     func stopRecording(completion: @escaping @Sendable (String) -> Void) {
         print("[PunkType] ⏹ Modern stopRecording()")
-        if audioEngine.isRunning {
-            audioEngine.stop()
-            audioEngine.inputNode.removeTap(onBus: 0)
-        }
+        lock.lock()
+        session += 1 // invalidates a setup still in flight
+        // Remove the tap even if the engine never started: removeTap is a
+        // no-op without one, and this is what keeps the bus clean.
+        if audioEngine.isRunning { audioEngine.stop() }
+        audioEngine.inputNode.removeTap(onBus: 0)
+        lock.unlock()
         audioFile = nil
         inputContinuation?.finish()
 
@@ -116,9 +130,26 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
 
     // MARK: - Audio
 
-    private func startAudioCapture() throws {
+    private func startAudioCapture(session mySession: Int) throws {
+        // Hold the lock across check + install + start so a concurrent stop
+        // can't slip in between and leave an orphaned tap behind.
+        lock.lock(); defer { lock.unlock() }
+        guard session == mySession else {
+            DiagnosticLog.log("STT 启动已过期（录音已停止），不装采集口")
+            return
+        }
+
         let inputNode = audioEngine.inputNode
+        // Never stack a second tap on bus 0 (that raises an NSException).
+        inputNode.removeTap(onBus: 0)
+        if audioEngine.isRunning { audioEngine.stop() }
+
         let inputFormat = inputNode.outputFormat(forBus: 0)
+        // A mic that just disappeared or is switching (e.g. Bluetooth
+        // headset) reports 0 Hz / 0 channels; installTap would raise.
+        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
+            throw InvalidInputFormat()
+        }
 
         if let analyzerFormat, analyzerFormat != inputFormat {
             converter = AVAudioConverter(from: inputFormat, to: analyzerFormat)
@@ -157,7 +188,12 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
             }
         }
 
-        try audioEngine.start()
+        do {
+            try audioEngine.start()
+        } catch {
+            inputNode.removeTap(onBus: 0)
+            throw error
+        }
         print("[PunkType] ✅ Modern audio started")
     }
 

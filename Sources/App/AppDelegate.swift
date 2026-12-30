@@ -763,12 +763,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         // Streaming path (per-tier): type the cleaned text into the cursor as it
         // streams, for lower perceived latency. Only when there's a confident
         // paste target up front; otherwise fall through to the normal path.
+        var aiStalled = false
         if settings.stream(for: settings.tier), settings.tier != "fast", settings.isConfigured {
             let switchedAway = recordingFrontmostPID == nil
                 || FocusService.frontmostPID() != recordingFrontmostPID
             let canType = switchedAway ? false : !(await focusIsNonEditable())
             if canType {
-                if await streamAndType(rawText, dictionary: dictionary) { return }
+                switch await streamAndType(rawText, dictionary: dictionary) {
+                case .done: return
+                case .stalled: aiStalled = true   // service is down right now → paste raw, don't wait again
+                case .failed: break
+                }
             } else {
                 DiagnosticLog.log("→ 走非流式（switchedAway=\(switchedAway), nonEditable=\(!switchedAway)）")
             }
@@ -776,9 +781,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
         // Normal dictation: 极速 / 润色 / 格式 → auto-paste at cursor
         do {
-            switch settings.tier {
+            switch aiStalled ? "fast" : settings.tier {
             case "fast":
-                break // raw transcription as-is
+                if aiStalled {
+                    usedModel = "raw (AI 无响应)"
+                    DiagnosticLog.log("AI 连续无响应 → 直接贴原文 +\(ms(since: sttStopTime))ms")
+                }
+                // raw transcription as-is
             case "format":
                 let prompt = buildPrompt(for: "format", dictionary: dictionary)
                 let m = settings.model(for: "format")
@@ -850,7 +859,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
         let pasteStatus = PasteService.copyAndPaste(output)
         print("[PunkType] 📋 \(pasteStatus): \(output.prefix(50))...")
-        self.statusText = pasteStatus
+        // Say so when the AI was skipped, so raw text isn't mistaken for a bad cleanup.
+        self.statusText = aiStalled ? "AI 无响应，已贴原文" : pasteStatus
         self.overlayPhase = .done
 
         // Auto-dismiss overlay
@@ -864,9 +874,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     /// Stream the cleaned text and type it at the cursor as tokens arrive.
-    /// Returns true if it handled output; false if it should fall back to the
-    /// normal (non-streaming) path (e.g. failed before any token).
-    private func streamAndType(_ rawText: String, dictionary: DictionaryStore) async -> Bool {
+    /// Result of the streaming attempt: typed it, failed for an ordinary reason
+    /// (caller may try the non-streaming path), or the AI service is stalling
+    /// (caller should paste the raw transcript now rather than wait again).
+    private enum StreamOutcome { case done, failed, stalled }
+
+    private func streamAndType(_ rawText: String, dictionary: DictionaryStore) async -> StreamOutcome {
         let isFormat = settings.tier == "format"
         let prompt = buildPrompt(for: settings.tier, dictionary: dictionary)
         let model = settings.model(for: settings.tier)
@@ -901,15 +914,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             } catch {
                 DiagnosticLog.log("流式 出错 +\(ms(since: sttStopTime))ms (已出\(typed.count)字, 第\(attempt)次): \(error.localizedDescription)")
                 if !typed.isEmpty { break }          // already typing → don't retry
-                if attempt == 1 {
+                let stalled = error is DeepSeekService.ContentStall
+                if stalled, attempt == 1 {
                     statusText = "AI 响应慢，重试…"     // stalled before any token → retry once
                     continue
                 }
-                return false                          // both attempts failed → fall back
+                return stalled ? .stalled : .failed
             }
         }
 
-        guard !typed.isEmpty else { return false }
+        guard !typed.isEmpty else { return .failed }
 
         let output = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         self.lastResult = output
@@ -922,7 +936,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
         try? await Task.sleep(nanoseconds: 1_200_000_000)
         if self.statusText == "已粘贴 ✓" { self.statusText = "准备就绪" }
-        return true
+        return .done
     }
 
     // MARK: - Translate / Ask actions

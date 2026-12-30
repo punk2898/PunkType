@@ -54,8 +54,16 @@ final class SpeechRecognizer: NSObject, SFSpeechRecognizerDelegate, SpeechTransc
         recognitionRequest = request
 
         let inputNode = audioEngine.inputNode
+        // Never stack a second tap on bus 0 (raises an NSException → abort).
+        inputNode.removeTap(onBus: 0)
+        if audioEngine.isRunning { audioEngine.stop() }
         let recordingFormat = inputNode.outputFormat(forBus: 0)
         print("[PunkType] 📡 Format: \(recordingFormat)")
+        // A mic that just disappeared / is switching reports 0 Hz; installTap would raise.
+        guard recordingFormat.sampleRate > 0, recordingFormat.channelCount > 0 else {
+            throw NSError(domain: "PunkType.STT", code: 1,
+                          userInfo: [NSLocalizedDescriptionKey: "麦克风不可用（输入格式无效）"])
+        }
 
         // WAV copy of the session for optional Whisper transcription (16-bit PCM)
         let wavURL = FileManager.default.temporaryDirectory

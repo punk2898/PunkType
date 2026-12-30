@@ -17,10 +17,32 @@ enum DeepSeekService {
 
     // MARK: - Network diagnostics
 
-    /// Captures URLSession's own network-stack breakdown (DNS / TCP / TLS /
-    /// time-to-first-byte / proxy / connection reuse) so a slow request can be
-    /// attributed to a layer instead of guessed at.
-    private final class NetMetricsLogger: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    /// Per-request task delegate. Captures URLSession's own network-stack
+    /// breakdown (DNS / TCP / TLS / time-to-first-byte / proxy / connection
+    /// reuse) so a slow request can be attributed to a layer instead of guessed
+    /// at, and holds the underlying task so the content watchdog can abort the
+    /// request even before response headers arrive.
+    private final class RequestDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        private let lock = NSLock()
+        private var task: URLSessionTask?
+        private var cancelled = false
+
+        func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
+            lock.lock()
+            self.task = task
+            let cancelNow = cancelled
+            lock.unlock()
+            if cancelNow { task.cancel() }
+        }
+
+        func cancel() {
+            lock.lock()
+            cancelled = true
+            let t = task
+            lock.unlock()
+            t?.cancel()
+        }
+
         func urlSession(_ session: URLSession, task: URLSessionTask,
                         didFinishCollecting metrics: URLSessionTaskMetrics) {
             guard DiagnosticLog.enabled, let t = metrics.transactionMetrics.last else { return }
@@ -39,7 +61,6 @@ enum DeepSeekService {
             )
         }
     }
-    private static let metricsLogger = NetMetricsLogger()
 
     private static func msSince(_ t: Date) -> Int { Int(Date().timeIntervalSince(t) * 1000) }
 
@@ -48,8 +69,13 @@ enum DeepSeekService {
     private final class Heartbeat: @unchecked Sendable {
         private let lock = NSLock()
         private var last = Date()
-        func touch() { lock.lock(); last = Date(); lock.unlock() }
+        private var progressed = false
+        private var stalled = false
+        func touch() { lock.lock(); last = Date(); progressed = true; lock.unlock() }
         func idle() -> TimeInterval { lock.lock(); defer { lock.unlock() }; return Date().timeIntervalSince(last) }
+        var hasProgress: Bool { lock.lock(); defer { lock.unlock() }; return progressed }
+        func markStalled() { lock.lock(); stalled = true; lock.unlock() }
+        var isStalled: Bool { lock.lock(); defer { lock.unlock() }; return stalled }
     }
 
     struct ContentStall: Error {}
@@ -176,6 +202,7 @@ enum DeepSeekService {
         endpoint: String,
         maxTokens: Int = 1024,
         timeout: TimeInterval = 20,
+        firstContentTimeout: TimeInterval = 5,
         contentTimeout: TimeInterval = 5,
         disableThinking: Bool = true
     ) -> AsyncThrowingStream<String, Error> {
@@ -183,6 +210,30 @@ enum DeepSeekService {
             let task = Task {
                 let t0 = Date()
                 var sawFirstContent = false // visible in catch for stall detection
+
+                // Content watchdog, armed from the moment the request is made:
+                // a stalled server can hold the response headers back (seen:
+                // a flat 12 s) and then send only keep-alive lines, never real
+                // content. Normal first content lands in ~0.3 s (P99 < 2 s), so
+                // no progress within firstContentTimeout — or a gap longer than
+                // contentTimeout mid-stream — means abort and let the caller
+                // retry once or fall back to the raw transcript.
+                let delegate = RequestDelegate()
+                let heartbeat = Heartbeat()
+                let watchdog = Task {
+                    while !Task.isCancelled {
+                        try? await Task.sleep(nanoseconds: 500_000_000)
+                        let limit = heartbeat.hasProgress ? contentTimeout : firstContentTimeout
+                        if heartbeat.idle() > limit {
+                            DiagnosticLog.log("REQ ⏱内容看门狗触发(+\(msSince(t0))ms 无正文) → 掐断")
+                            heartbeat.markStalled()
+                            delegate.cancel()
+                            break
+                        }
+                    }
+                }
+                defer { watchdog.cancel() }
+
                 do {
                     guard let url = URL(string: endpoint) else { throw URLError(.badURL) }
 
@@ -213,7 +264,7 @@ enum DeepSeekService {
                     request.httpBody = try JSONEncoder().encode(body)
                     request.timeoutInterval = timeout
 
-                    let (bytes, response) = try await session.bytes(for: request, delegate: metricsLogger)
+                    let (bytes, response) = try await session.bytes(for: request, delegate: delegate)
                     // Phase A: connection + request sent + response headers back.
                     // Slow here → DNS / TCP / TLS / proxy / server accept.
                     DiagnosticLog.log("REQ ①响应头 +\(msSince(t0))ms")
@@ -233,24 +284,6 @@ enum DeepSeekService {
                             userInfo: [NSLocalizedDescriptionKey: "API error \(http.statusCode)"]
                         )
                     }
-
-                    // Content watchdog: the server can hold the stream open with
-                    // keep-alive lines for minutes without sending real content
-                    // (never tripping the byte-idle timeout). If no *content*
-                    // arrives within contentTimeout, abort so the caller can retry
-                    // a fresh (usually healthy) slot instead of waiting forever.
-                    let heartbeat = Heartbeat()
-                    let watchdog = Task {
-                        while !Task.isCancelled {
-                            try? await Task.sleep(nanoseconds: 1_500_000_000)
-                            if heartbeat.idle() > contentTimeout {
-                                DiagnosticLog.log("REQ ⏱内容看门狗触发(+\(msSince(t0))ms 无正文) → 掐断")
-                                bytes.task.cancel()
-                                break
-                            }
-                        }
-                    }
-                    defer { watchdog.cancel() }
 
                     var lineCount = 0
                     var sawFirstLine = false
@@ -296,9 +329,10 @@ enum DeepSeekService {
                     DiagnosticLog.log("REQ ④结束 +\(msSince(t0))ms (共 \(lineCount) 行)")
                     continuation.finish()
                 } catch {
-                    // If the watchdog aborted before any content, surface a
-                    // distinct stall error so the caller can retry a fresh slot.
-                    if !sawFirstContent {
+                    // Only a watchdog abort before any content counts as a stall
+                    // (retry / fall back to raw). Real errors — bad key, unknown
+                    // model, HTTP 4xx/5xx — pass through unchanged.
+                    if heartbeat.isStalled && !sawFirstContent {
                         DiagnosticLog.log("REQ ❌内容停滞 +\(msSince(t0))ms")
                         continuation.finish(throwing: ContentStall())
                     } else {
