@@ -11,9 +11,12 @@ import Accelerate
 final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sendable {
 
     nonisolated(unsafe) var onAudioLevel: (@Sendable (Float) -> Void)?
+    nonisolated(unsafe) var onCaptureError: (@Sendable (Error) -> Void)?
     nonisolated(unsafe) private(set) var lastAudioURL: URL?
 
-    private let audioEngine = AVAudioEngine()
+    /// Recreated for every recording (see AudioCapture): a long-lived engine
+    /// keeps a stale mic format after a device / sample-rate change.
+    nonisolated(unsafe) private var audioEngine = AVAudioEngine()
     private let locale: Locale
     private let lock = NSLock()
 
@@ -35,7 +38,6 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
     /// installTap on the same bus raised an NSException → app abort.
     nonisolated(unsafe) private var session = 0
 
-    struct InvalidInputFormat: Error {}
 
     init(localeIdentifier: String) {
         self.locale = Locale(identifier: localeIdentifier)
@@ -97,7 +99,11 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
                 try self.startAudioCapture(session: mySession)
             } catch {
                 print("[PunkType] ❌ Modern setup failed: \(error)")
-                DiagnosticLog.log("STT 启动失败: \(error)")
+                let detail = (error as? AudioCapture.MicUnavailable)?.detail ?? "\(error)"
+                DiagnosticLog.log("STT 启动失败: \(detail)")
+                // Only tell the user if this recording is still the live one.
+                let live = self.lock.withLock { self.session == mySession }
+                if live { self.onCaptureError?(error) }
             }
         }
     }
@@ -108,8 +114,7 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
         session += 1 // invalidates a setup still in flight
         // Remove the tap even if the engine never started: removeTap is a
         // no-op without one, and this is what keeps the bus clean.
-        if audioEngine.isRunning { audioEngine.stop() }
-        audioEngine.inputNode.removeTap(onBus: 0)
+        AudioCapture.teardown(audioEngine)
         lock.unlock()
         audioFile = nil
         inputContinuation?.finish()
@@ -139,18 +144,32 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
             return
         }
 
-        let inputNode = audioEngine.inputNode
-        // Never stack a second tap on bus 0 (that raises an NSException).
-        inputNode.removeTap(onBus: 0)
-        if audioEngine.isRunning { audioEngine.stop() }
-
-        let inputFormat = inputNode.outputFormat(forBus: 0)
-        // A mic that just disappeared or is switching (e.g. Bluetooth
-        // headset) reports 0 Hz / 0 channels; installTap would raise.
-        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
-            throw InvalidInputFormat()
+        // Up to two tries, each on a brand-new engine: the first try after a
+        // device switch can still see the old format.
+        var lastError: Error?
+        for attempt in 1...2 {
+            do {
+                try installAndStart()
+                if attempt > 1 { DiagnosticLog.log("STT 采集第\(attempt)次成功") }
+                print("[PunkType] ✅ Modern audio started")
+                return
+            } catch {
+                lastError = error
+                let detail = (error as? AudioCapture.MicUnavailable)?.detail ?? "\(error)"
+                DiagnosticLog.log("STT 采集第\(attempt)次失败: \(detail)")
+                AudioCapture.teardown(audioEngine)
+            }
         }
+        throw lastError!
+    }
 
+    /// One capture attempt on a fresh engine. Caller holds `lock`.
+    private func installAndStart() throws {
+        AudioCapture.teardown(audioEngine)
+        audioEngine = AVAudioEngine()
+        let inputFormat = try AudioCapture.validatedInputFormat(of: audioEngine)
+
+        converter = nil
         if let analyzerFormat, analyzerFormat != inputFormat {
             converter = AVAudioConverter(from: inputFormat, to: analyzerFormat)
         }
@@ -171,7 +190,7 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
         )
         lastAudioURL = audioFile != nil ? wavURL : nil
 
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
+        try AudioCapture.installTap(on: audioEngine, format: inputFormat) { [weak self] buffer, _ in
             guard let self else { return }
             try? self.audioFile?.write(from: buffer)
 
@@ -188,13 +207,7 @@ final class ModernSpeechRecognizer: NSObject, SpeechTranscribing, @unchecked Sen
             }
         }
 
-        do {
-            try audioEngine.start()
-        } catch {
-            inputNode.removeTap(onBus: 0)
-            throw error
-        }
-        print("[PunkType] ✅ Modern audio started")
+        try AudioCapture.start(audioEngine)
     }
 
     private func convert(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {

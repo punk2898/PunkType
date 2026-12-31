@@ -602,6 +602,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             }
         }
 
+        // Async mic setup failed (e.g. the mic switched mid-start): end this
+        // recording cleanly and say so, instead of leaving the overlay up.
+        speechRecognizer.onCaptureError = { @Sendable [weak self] error in
+            Task { @MainActor in
+                guard let self, self.isRecording else { return }
+                self.isRecording = false
+                self.overlayPhase = .hidden
+                self.overlayPanel?.orderOut(nil)
+                self.statusText = "准备就绪"
+                self.speechRecognizer.stopRecording { _ in }
+                self.showAlert(message: error.localizedDescription)
+            }
+        }
+
         // Start cue — play before the engine starts so the mic won't capture it.
         if settings.playSounds { SoundService.playStart() }
 

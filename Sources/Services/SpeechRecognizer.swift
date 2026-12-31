@@ -10,7 +10,9 @@ import Accelerate
 
 final class SpeechRecognizer: NSObject, SFSpeechRecognizerDelegate, SpeechTranscribing, @unchecked Sendable {
     private let speechRecognizer: SFSpeechRecognizer
-    private let audioEngine = AVAudioEngine()
+    /// Recreated for every recording (see AudioCapture): a long-lived engine
+    /// keeps a stale mic format after a device / sample-rate change.
+    nonisolated(unsafe) private var audioEngine = AVAudioEngine()
     private let lock = NSLock()
 
     nonisolated(unsafe) private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
@@ -22,6 +24,8 @@ final class SpeechRecognizer: NSObject, SFSpeechRecognizerDelegate, SpeechTransc
     nonisolated(unsafe) private var audioFile: AVAudioFile?
     nonisolated(unsafe) private(set) var lastAudioURL: URL?
     nonisolated(unsafe) var onAudioLevel: (@Sendable (Float) -> Void)?
+    /// Unused here: this engine starts synchronously and throws from startRecording().
+    nonisolated(unsafe) var onCaptureError: (@Sendable (Error) -> Void)?
 
     /// Max wait for the recognizer's final result after stop before falling
     /// back to the last partial. We still deliver the instant `isFinal` arrives
@@ -53,17 +57,18 @@ final class SpeechRecognizer: NSObject, SFSpeechRecognizerDelegate, SpeechTransc
         request.shouldReportPartialResults = true
         recognitionRequest = request
 
-        let inputNode = audioEngine.inputNode
-        // Never stack a second tap on bus 0 (raises an NSException → abort).
-        inputNode.removeTap(onBus: 0)
-        if audioEngine.isRunning { audioEngine.stop() }
-        let recordingFormat = inputNode.outputFormat(forBus: 0)
-        print("[PunkType] 📡 Format: \(recordingFormat)")
-        // A mic that just disappeared / is switching reports 0 Hz; installTap would raise.
-        guard recordingFormat.sampleRate > 0, recordingFormat.channelCount > 0 else {
-            throw NSError(domain: "PunkType.STT", code: 1,
-                          userInfo: [NSLocalizedDescriptionKey: "麦克风不可用（输入格式无效）"])
+        // Fresh engine each time so the mic format is read as it is now.
+        AudioCapture.teardown(audioEngine)
+        let engine = AVAudioEngine()
+        audioEngine = engine
+        let recordingFormat: AVAudioFormat
+        do {
+            recordingFormat = try AudioCapture.validatedInputFormat(of: engine)
+        } catch {
+            DiagnosticLog.log("STT 启动失败: \((error as? AudioCapture.MicUnavailable)?.detail ?? "\(error)")")
+            throw error
         }
+        print("[PunkType] 📡 Format: \(recordingFormat)")
 
         // WAV copy of the session for optional Whisper transcription (16-bit PCM)
         let wavURL = FileManager.default.temporaryDirectory
@@ -83,7 +88,7 @@ final class SpeechRecognizer: NSObject, SFSpeechRecognizerDelegate, SpeechTransc
         lastAudioURL = audioFile != nil ? wavURL : nil
 
         // Install tap for audio buffer + level monitoring + WAV capture
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
+        try AudioCapture.installTap(on: engine, format: recordingFormat) { [weak self] buffer, _ in
             guard let self else { return }
             self.recognitionRequest?.append(buffer)
             try? self.audioFile?.write(from: buffer)
@@ -106,17 +111,21 @@ final class SpeechRecognizer: NSObject, SFSpeechRecognizerDelegate, SpeechTransc
                 isFinal = result.isFinal
             }
             if error != nil || isFinal {
-                if self.audioEngine.isRunning {
-                    self.audioEngine.stop()
-                    inputNode.removeTap(onBus: 0)
-                }
+                AudioCapture.teardown(engine) // this session's engine only
                 self.deliverResult(forSession: currentSession)
             }
         }
 
         // Start engine — should be fast now because pre-warmed
         print("[PunkType] ▶️ audioEngine.start()...")
-        try audioEngine.start()
+        do {
+            try AudioCapture.start(engine)
+        } catch {
+            DiagnosticLog.log("STT 启动失败: \((error as? AudioCapture.MicUnavailable)?.detail ?? "\(error)")")
+            recognitionTask?.cancel()
+            AudioCapture.teardown(engine)
+            throw error
+        }
         print("[PunkType] ✅ audioEngine started")
     }
 
@@ -135,10 +144,7 @@ final class SpeechRecognizer: NSObject, SFSpeechRecognizerDelegate, SpeechTransc
         self.completion = completion
         lock.unlock()
 
-        if audioEngine.isRunning {
-            audioEngine.stop()
-            audioEngine.inputNode.removeTap(onBus: 0)
-        }
+        AudioCapture.teardown(audioEngine)
         audioFile = nil // closes the WAV file
         recognitionRequest?.endAudio()
         recognitionTask?.finish()

@@ -13,16 +13,19 @@ RESOURCES_DIR="$CONTENTS/Resources"
 
 echo "🔨 Building $APP_NAME..."
 
-# Build release binary
-swift build -c release --arch arm64 --arch x86_64 2>/dev/null || swift build -c release
-
-# Find built binary (skip .dSYM debug symbols)
-BINARY="$BUILD_DIR/arm64-apple-macosx/release/$APP_NAME"
-if [ ! -f "$BINARY" ]; then
+# Build release binary. Universal (Apple Silicon + Intel) lands in
+# .build/apple/Products/Release; a single-arch fallback build lands in
+# .build/release. Pick the one THIS run produced — the other path may hold a
+# stale binary from an earlier build (that once shipped old code).
+if swift build -c release --arch arm64 --arch x86_64 2>/dev/null; then
+    BINARY="$BUILD_DIR/apple/Products/Release/$APP_NAME"
+else
+    swift build -c release || exit 1
     BINARY="$BUILD_DIR/release/$APP_NAME"
 fi
 if [ ! -f "$BINARY" ]; then
-    BINARY=$(find "$BUILD_DIR" -name "$APP_NAME" -type f ! -path "*.dSYM*" | grep -v dSYM | head -1)
+    echo "❌ Built binary not found at $BINARY"
+    exit 1
 fi
 if [ -z "$BINARY" ]; then
     echo "❌ Could not find built binary"
@@ -54,9 +57,9 @@ cat > "$CONTENTS/Info.plist" << 'PLIST'
     <key>CFBundleIdentifier</key>
     <string>com.nexorainfinite.punktype</string>
     <key>CFBundleVersion</key>
-    <string>10</string>
+    <string>11</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.4.5</string>
+    <string>1.4.6</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
